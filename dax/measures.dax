@@ -1,0 +1,35 @@
+// Synthetic portfolio examples only. Confirm the actual operating calendar first.
+
+[Completed Work Orders] =
+SUM ( FactWorkOrder[CompletedCount] )
+
+[Internal Work Orders] =
+CALCULATE ( [Completed Work Orders], FactWorkOrder[ServiceMode] = "INTERNAL" )
+
+[External Work Orders] =
+CALCULATE ( [Completed Work Orders], FactWorkOrder[ServiceMode] = "EXTERNAL" )
+
+[Internal Share %] =
+DIVIDE ( [Internal Work Orders], [Completed Work Orders] )
+
+// The Date dimension is expected to carry an approved IsWorkingDay flag.
+[Business Days] =
+CALCULATE (
+    COUNTROWS ( DimDate ),
+    KEEPFILTERS ( DimDate[IsWorkingDay] = TRUE () )
+)
+
+[Capacity Slots] =
+SUMX (
+    FILTER ( DimDate, DimDate[IsWorkingDay] = TRUE () ),
+    CALCULATE ( SUM ( FactDailyCapacity[SlotsPerWorkday] ) )
+)
+
+[Capacity Utilization %] =
+DIVIDE ( [Completed Work Orders], [Capacity Slots] )
+
+[Vehicles Released] =
+CALCULATE (
+    DISTINCTCOUNT ( FactVehicleStatus[SyntheticVehicleKey] ),
+    FactVehicleStatus[ExitStatus] = "RELEASED"
+)
