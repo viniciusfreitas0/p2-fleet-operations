@@ -1,16 +1,16 @@
 erDiagram
-    DIM_DATE ||--o{ FACT_WORK_ORDER : work_date
+    DIM_DATE ||--o{ FACT_FULFILLMENT_ORDER : work_date
     DIM_DATE ||--o{ FACT_DAILY_CAPACITY : capacity_date
-    DIM_DATE ||--o{ FACT_BRANCH_ACTION : action_date
-    DIM_BRANCH ||--o{ FACT_WORK_ORDER : branch
-    DIM_BRANCH ||--o{ FACT_DAILY_CAPACITY : branch
-    DIM_BRANCH ||--o{ FACT_BRANCH_ACTION : branch
-    DIM_SERVICE_REASON ||--o{ FACT_WORK_ORDER : reason
-    DIM_VEHICLE ||--o{ FACT_WORK_ORDER : vehicle
+    DIM_DATE ||--o{ FACT_UNIT_ACTION : action_date
+    DIM_UNIT ||--o{ FACT_FULFILLMENT_ORDER : unit
+    DIM_UNIT ||--o{ FACT_DAILY_CAPACITY : unit
+    DIM_UNIT ||--o{ FACT_UNIT_ACTION : unit
+    DIM_OPERATION_TYPE ||--o{ FACT_FULFILLMENT_ORDER : operation
+    DIM_ORDER ||--o{ FACT_FULFILLMENT_ORDER : order
     DIM_DATE { date Date PK boolean IsWorkingDay }
-    DIM_BRANCH { string SyntheticBranchKey PK }
-    DIM_SERVICE_REASON { string ReasonKey PK }
-    DIM_VEHICLE { string SyntheticVehicleKey PK }
-    FACT_WORK_ORDER { string WorkOrderKey PK int CompletedCount }
-    FACT_DAILY_CAPACITY { string CapacityKey PK int SlotsPerWorkday }
-    FACT_BRANCH_ACTION { string ActionKey PK string ActionStatus }
+    DIM_UNIT { string SyntheticUnitKey PK string RegionalKey }
+    DIM_OPERATION_TYPE { string OperationKey PK }
+    DIM_ORDER { string SyntheticOrderKey PK }
+    FACT_FULFILLMENT_ORDER { string FulfillmentKey PK int CompletedCount }
+    FACT_DAILY_CAPACITY { string CapacityKey PK int CapacityPerWorkday }
+    FACT_UNIT_ACTION { string ActionKey PK string ActionStatus }

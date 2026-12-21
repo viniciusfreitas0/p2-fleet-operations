@@ -1,16 +1,16 @@
 // Synthetic portfolio examples only. Confirm the actual operating calendar first.
 
-[Completed Work Orders] =
-SUM ( FactWorkOrder[CompletedCount] )
+[Completed Orders] =
+SUM ( FactFulfillmentOrder[CompletedCount] )
 
-[Internal Work Orders] =
-CALCULATE ( [Completed Work Orders], FactWorkOrder[ServiceMode] = "INTERNAL" )
+[Own Team Completed] =
+CALCULATE ( [Completed Orders], FactFulfillmentOrder[FulfillmentMode] = "OWN_TEAM" )
 
-[External Work Orders] =
-CALCULATE ( [Completed Work Orders], FactWorkOrder[ServiceMode] = "EXTERNAL" )
+[Partner Completed] =
+CALCULATE ( [Completed Orders], FactFulfillmentOrder[FulfillmentMode] = "PARTNER" )
 
-[Internal Share %] =
-DIVIDE ( [Internal Work Orders], [Completed Work Orders] )
+[Own Team Share %] =
+DIVIDE ( [Own Team Completed], [Completed Orders] )
 
 // The Date dimension is expected to carry an approved IsWorkingDay flag.
 [Business Days] =
@@ -19,17 +19,23 @@ CALCULATE (
     KEEPFILTERS ( DimDate[IsWorkingDay] = TRUE () )
 )
 
-[Capacity Slots] =
+[Daily Capacity] =
 SUMX (
     FILTER ( DimDate, DimDate[IsWorkingDay] = TRUE () ),
-    CALCULATE ( SUM ( FactDailyCapacity[SlotsPerWorkday] ) )
+    CALCULATE ( SUM ( FactDailyCapacity[CapacityPerWorkday] ) )
 )
 
 [Capacity Utilization %] =
-DIVIDE ( [Completed Work Orders], [Capacity Slots] )
+DIVIDE ( [Completed Orders], [Daily Capacity] )
 
-[Vehicles Released] =
+[On-Time Completion %] =
+DIVIDE (
+    CALCULATE ( [Completed Orders], FactFulfillmentOrder[OnTimeFlag] = TRUE () ),
+    [Completed Orders]
+)
+
+[Orders Shipped On Time] =
 CALCULATE (
-    DISTINCTCOUNT ( FactVehicleStatus[SyntheticVehicleKey] ),
-    FactVehicleStatus[ExitStatus] = "RELEASED"
+    DISTINCTCOUNT ( FactShipmentStatus[SyntheticOrderKey] ),
+    FactShipmentStatus[ShipStatus] = "SHIPPED_ON_TIME"
 )
